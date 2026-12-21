@@ -1,0 +1,92 @@
+# devices — the QPUs and simulators the lab has access to.
+# Superconducting ladders, trapped ions that refuse to decohere, and the
+# perfectly honest simulators that keep the lab's confidence in check.
+cubes:
+  - name: devices
+    sql: SELECT * FROM read_csv('data/devices.csv', header = true)
+    joins: []
+
+    measures:
+      - name: device_count
+        description: How many backends the lab can reach.
+        type: count
+
+      - name: avg_t1_us
+        description: Mean energy-relaxation time, in microseconds.
+        sql: "{CUBE}.t1_us"
+        type: avg
+
+      - name: avg_t2_us
+        description: Mean dephasing time, in microseconds.
+        sql: "{CUBE}.t2_us"
+        type: avg
+
+      - name: avg_readout_error
+        description: Mean probability of reading a qubit wrong.
+        sql: "{CUBE}.readout_error"
+        type: avg
+        format: percent
+
+      - name: avg_two_qubit_error
+        description: Mean two-qubit gate error rate.
+        sql: "{CUBE}.two_qubit_error"
+        type: avg
+        format: percent
+
+      - name: max_qubits
+        description: Largest device available, in qubits.
+        sql: "{CUBE}.qubits"
+        type: max
+
+    dimensions:
+      - name: device_id
+        sql: device_id
+        type: string
+        primaryKey: true
+
+      - name: backend
+        description: Backend name, e.g. ibm_torino or braket_sv1.
+        sql: device_id
+        type: string
+
+      - name: provider
+        sql: provider
+        type: string
+
+      - name: is_simulator
+        description: true for simulators — zero noise, infinite patience.
+        sql: is_simulator
+        type: boolean
+
+      - name: qubits
+        sql: qubits
+        type: number
+
+      - name: t1_us
+        description: Energy-relaxation time, microseconds.
+        sql: t1_us
+        type: number
+
+      - name: t2_us
+        description: Dephasing time, microseconds.
+        sql: t2_us
+        type: number
+
+      - name: readout_error
+        description: Probability of reading a qubit wrong.
+        sql: readout_error
+        type: number
+
+      - name: two_qubit_error
+        description: Two-qubit gate error rate.
+        sql: two_qubit_error
+        type: number
+
+      - name: quantum_volume
+        description: IBM's Quantum Volume metric; empty for simulators.
+        sql: quantum_volume
+        type: number
+
+      - name: online_date
+        sql: online_date
+        type: time

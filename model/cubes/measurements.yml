@@ -1,0 +1,65 @@
+# measurements — the collapse log.
+# Every observed bitstring and how many shots landed on it. This is the
+# raw quantum data: until you query it, it is in a superposition of
+# being interesting and being noise.
+cubes:
+  - name: measurements
+    sql: >-
+      SELECT
+        run_id,
+        bitstring,
+        "count" AS observed_count,
+        is_expected
+      FROM read_csv('data/measurements.csv', header = true)
+
+    joins:
+      - name: runs
+        sql: "{CUBE}.run_id = {runs}.run_id"
+        relationship: many_to_one
+
+    measures:
+      - name: total_counts
+        description: Total observed counts across all bitstrings.
+        sql: "{CUBE}.observed_count"
+        type: sum
+
+      - name: outcome_count
+        description: Number of distinct (run, bitstring) observations.
+        type: count
+
+      - name: distinct_bitstrings
+        description: How many classical worlds were observed at all.
+        sql: "{CUBE}.bitstring"
+        type: count_distinct
+
+      - name: expected_outcome_rate
+        description: Share of shots that collapsed onto an expected bitstring.
+        sql: 1.0 * SUM(CASE WHEN {CUBE}.is_expected THEN {CUBE}.observed_count
+          ELSE 0 END) / NULLIF(SUM({CUBE}.observed_count), 0)
+        type: number
+        format: percent
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.run_id || '-' || {CUBE}.bitstring"
+        type: string
+        primaryKey: true
+
+      - name: run_id
+        sql: run_id
+        type: string
+
+      - name: bitstring
+        description: The classical world that got observed, e.g. 00, 11, 011.
+        sql: bitstring
+        type: string
+
+      - name: is_expected
+        description: Did this bitstring exist in the ideal distribution?
+        sql: is_expected
+        type: boolean
+
+      - name: observed_count
+        description: Shots that landed on this bitstring in this run.
+        sql: observed_count
+        type: number

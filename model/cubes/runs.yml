@@ -1,0 +1,161 @@
+# runs — one row per circuit execution job.
+# 2,600 jobs across 13 backends and 8 experiment families.
+# The fact table of the whole lab: everything else is just context.
+cubes:
+  - name: runs
+    sql: SELECT * FROM read_csv('data/runs.csv', header = true)
+
+    joins:
+      - name: devices
+        sql: "{CUBE}.device_id = {devices}.device_id"
+        relationship: many_to_one
+
+    measures:
+      - name: run_count
+        description: Number of circuit execution jobs.
+        type: count
+
+      - name: completed_count
+        description: Jobs that actually returned a histogram.
+        type: count
+        filters:
+          - sql: "{CUBE}.status = 'completed'"
+
+      - name: total_shots
+        description: Every qubit collapse the lab has ever paid for.
+        sql: "{CUBE}.shots"
+        type: sum
+
+      - name: avg_success_rate
+        description: Share of shots that landed on an expected bitstring.
+        sql: "{CUBE}.success_rate"
+        type: avg
+        format: percent
+
+      - name: avg_fidelity
+        description: Mean Hellinger fidelity between observed and ideal.
+        sql: "{CUBE}.fidelity"
+        type: avg
+        format: percent
+
+      - name: avg_chsh_s
+        description: Mean CHSH S-value. Above 2 means the universe is
+          still weird; above 2.8284 means you should re-read your notes.
+        sql: "{CUBE}.chsh_s"
+        type: avg
+
+      - name: bell_violation_rate
+        description: Share of Bell runs where S > 2 — local realism
+          losing, run by run.
+        sql: 1.0 * SUM(CASE WHEN {CUBE}.chsh_s > 2 THEN 1 ELSE 0 END)
+          / NULLIF(COUNT({CUBE}.chsh_s), 0)
+        type: number
+        format: percent
+
+      - name: failure_rate
+        description: Jobs lost to queues, drift and transpilers.
+        sql: 1.0 * SUM(CASE WHEN {CUBE}.status = 'failed' THEN 1 ELSE 0 END)
+          / COUNT(*)
+        type: number
+        format: percent
+
+      - name: avg_depth
+        description: Mean transpiled circuit depth.
+        sql: "{CUBE}.depth"
+        type: avg
+
+      - name: avg_gate_count
+        description: Mean transpiled gate count.
+        sql: "{CUBE}.gate_count"
+        type: avg
+
+      - name: total_two_qubit_gates
+        description: Total two-qubit gates executed — the expensive ones.
+        sql: "{CUBE}.two_qubit_gates"
+        type: sum
+
+    dimensions:
+      - name: run_id
+        sql: run_id
+        type: string
+        primaryKey: true
+
+      - name: ran_at
+        description: When the job ran (UTC).
+        sql: ran_at
+        type: time
+
+      - name: experiment
+        description: Experiment family — bell_state, ghz_5, grover_2bit…
+        sql: experiment
+        type: string
+
+      - name: measured_bits
+        description: Classical bits read out.
+        sql: measured_bits
+        type: number
+
+      - name: depth
+        description: Transpiled circuit depth (after the SWAP tax).
+        sql: depth
+        type: number
+
+      - name: gate_count
+        sql: gate_count
+        type: number
+
+      - name: two_qubit_gates
+        sql: two_qubit_gates
+        type: number
+
+      - name: shots
+        sql: shots
+        type: number
+
+      - name: status
+        description: completed or failed.
+        sql: status
+        type: string
+
+      - name: error_code
+        description: Why the job died — QPU_QUEUE_TIMEOUT and friends.
+        sql: error_code
+        type: string
+
+      - name: mitigation
+        description: Whether error mitigation was switched on.
+        sql: mitigation
+        type: boolean
+
+      - name: success_rate
+        description: Per-run share of shots on expected bitstrings.
+        sql: success_rate
+        type: number
+
+      - name: fidelity
+        description: Per-run Hellinger fidelity vs the ideal distribution.
+        sql: fidelity
+        type: number
+
+      - name: chsh_s
+        description: Per-run CHSH S-value, Bell runs only.
+        sql: chsh_s
+        type: number
+
+    pre_aggregations:
+      # The lab's bread-and-butter question — "how good is each experiment
+      # on each backend, month over month" — answered from a rollup
+      # instead of re-collapsing 2,600 wavefunctions every time.
+      - name: main
+        measures:
+          - runs.run_count
+          - runs.total_shots
+          - runs.avg_fidelity
+          - runs.avg_success_rate
+          - runs.bell_violation_rate
+        dimensions:
+          - runs.experiment
+          - devices.backend
+        time_dimensions:
+          - dimension: runs.ran_at
+            granularity: month

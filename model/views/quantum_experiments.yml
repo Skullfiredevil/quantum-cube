@@ -1,0 +1,33 @@
+# quantum_experiments — the view people (and BI tools, and AI agents)
+# ask questions against. "Which backend keeps the Bell inequality
+# violated?" starts here.
+views:
+  - name: quantum_experiments
+    cubes:
+      - join_path: runs
+        includes:
+          - run_count
+          - completed_count
+          - total_shots
+          - avg_success_rate
+          - avg_fidelity
+          - avg_chsh_s
+          - bell_violation_rate
+          - failure_rate
+          - avg_depth
+          - total_two_qubit_gates
+          - ran_at
+          - experiment
+          - mitigation
+          - status
+          - error_code
+          - measured_bits
+      - join_path: runs.devices
+        includes:
+          - backend
+          - provider
+          - is_simulator
+          - qubits
+          - quantum_volume
+          - readout_error
+          - two_qubit_error

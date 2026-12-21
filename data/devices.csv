@@ -1,0 +1,14 @@
+device_id,provider,qubits,t1_us,t2_us,readout_error,two_qubit_error,quantum_volume,online_date,is_simulator
+ibm_brisbane,IBM Quantum,127,230.0,130.0,0.014,0.0075,128,2023-08-01,false
+ibm_sherbrooke,IBM Quantum,127,250.0,150.0,0.0115,0.0052,128,2023-12-01,false
+ibm_torino,IBM Quantum,133,210.0,125.0,0.0108,0.0048,256,2024-06-01,false
+ibm_quebec,IBM Quantum,127,240.0,145.0,0.0132,0.0067,128,2024-02-01,false
+ionq_harmony,IonQ,11,900000.0,400000.0,0.0041,0.0058,32,2022-04-01,false
+ionq_aria,IonQ,25,1000000.0,600000.0,0.0033,0.0041,64,2023-05-01,false
+quantinuum_h2,Quantinuum,56,6000000.0,3000000.0,0.0015,0.0021,512,2024-06-01,false
+quantinuum_h1_1,Quantinuum,20,5000000.0,2500000.0,0.0018,0.0025,256,2022-11-01,false
+rigetti_ankaa_3,Rigetti,84,22.0,28.0,0.029,0.041,16,2024-01-01,false
+qiskit_aer,IBM Quantum,40,,,0.0,0.0,,2025-07-01,true
+braket_sv1,AWS Braket,34,,,0.0,0.0,,2025-07-01,true
+braket_tn1,AWS Braket,50,,,0.0,0.0,,2025-07-01,true
+cirq_simulator,Google Quantum,30,,,0.0,0.0,,2025-07-01,true

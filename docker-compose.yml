@@ -1,0 +1,17 @@
+services:
+  cube:
+    image: cubejs/cube:latest
+    ports:
+      - 127.0.0.1:4000:4000
+      - 127.0.0.1:15432:15432
+    environment:
+      - CUBEJS_DEV_MODE=true
+    volumes:
+      - .:/cube/conf
+      # Cube Store does its own file juggling; through a Docker Desktop
+      # mount (Windows/macOS) it breaks. Overlay its directory with a
+      # native volume — it's a rebuildable cache anyway.
+      - cubestore:/cube/conf/.cubestore
+
+volumes:
+  cubestore:

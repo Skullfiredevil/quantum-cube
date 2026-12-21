@@ -1,0 +1,19 @@
+# quantum_hardware — the fleet. What the lab runs on, and how much
+# physics each backend is willing to cooperate with.
+views:
+  - name: quantum_hardware
+    cubes:
+      - join_path: devices
+        includes:
+          - device_count
+          - avg_t1_us
+          - avg_t2_us
+          - avg_readout_error
+          - avg_two_qubit_error
+          - max_qubits
+          - backend
+          - provider
+          - is_simulator
+          - qubits
+          - quantum_volume
+          - online_date

@@ -1,0 +1,15 @@
+# Build artifacts & local dev state
+node_modules/
+dashboard-app/
+db/
+.cube/
+.cubestore/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/

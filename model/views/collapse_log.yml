@@ -1,0 +1,27 @@
+# collapse_log — the measurement outcomes, queryable.
+# Ask it for the shape of Bell states on real hardware: '00' and '11'
+# carrying almost all the mass, and everything else being the sound
+# of decoherence.
+views:
+  - name: collapse_log
+    cubes:
+      - join_path: measurements
+        includes:
+          - total_counts
+          - outcome_count
+          - distinct_bitstrings
+          - expected_outcome_rate
+          - bitstring
+          - is_expected
+          - observed_count
+      - join_path: measurements.runs
+        includes:
+          - ran_at
+          - experiment
+          - mitigation
+          - status
+      - join_path: measurements.runs.devices
+        includes:
+          - backend
+          - provider
+          - is_simulator
