@@ -6,6 +6,9 @@ db/
 .cubestore/
 *.log
 
+# Personal dataset (own data for Cube Cloud, not part of the project)
+dataset/
+
 # OS
 .DS_Store
 Thumbs.db
