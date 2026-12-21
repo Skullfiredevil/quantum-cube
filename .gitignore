@@ -16,3 +16,6 @@ Thumbs.db
 # Editors
 .vscode/
 .idea/
+
+# Personal Cube project for the GitHub dataset (swag flow)
+github-analytics/
