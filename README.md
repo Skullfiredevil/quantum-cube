@@ -110,15 +110,21 @@ python scripts/generate_data.py   # deterministic: same seed, same universe
 
 ## Deploying to Cube Cloud
 
-This project runs anywhere Cube runs, including a Cube Cloud deployment.
+This project runs anywhere Cube runs. It's deployed to Cube Cloud with the [Cube CLI](https://cube.dev/docs/reference/cli):
 
-**The short version** — in your deployment's settings:
+```bash
+cube login --url https://<tenant>.cubecloud.dev
+cube deployments update <deployment-id> -d '{"deployMode":"cli"}'
+cube deploy <deployment-id> --directory .
+cube deployments build-status <deployment-id> --branch <deploy-branch> --wait
+```
 
-1. Connect this repository (GitHub integration, pick branch `main`), or install the [Cube CLI](https://cube.dev/docs/reference/cli) and run `cube deploy DEPLOYMENT_ID --directory .`
-2. Set the environment variable `CUBEJS_DB_TYPE=duckdb` (the CLI doesn't upload `.env`, which is correct behavior for a file with no secrets in it)
-3. Push. The deployment rebuilds, and queries hit the same views over the same CSVs.
+Two things to know:
 
-Once it's live, the fun query above works against your deployment URL with a proper API token instead of localhost.
+- The deployment needs `CUBEJS_DB_TYPE=duckdb` in its environment variables. The CLI doesn't upload `.env` — correct behavior for a file with no secrets in it.
+- `cube deploy` uploads the whole project directory, `data/` included — so the CSVs are the database in the cloud too. Redeploy the same way after any change, or connect the repo with the GitHub integration instead and let every push rebuild.
+
+With a token from `cube deployments token <deployment-id>`, the queries above run against `https://<deployment>.cubecloudapp.dev/cubejs-api/v1/load` instead of localhost. Same views, same CSVs, same numbers — the lab now has a cloud wing.
 
 ## Why
 
